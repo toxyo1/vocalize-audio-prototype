@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 recordings/
 uploads/
+model/
+recordings/
+uploads/
+saida/

@@ -1,14 +1,15 @@
 """
 Cliente de gravação (etapas 1, 2 e 3):
-  1. grava continuamente pelo microfone
-  2. permite iniciar e parar a gravação (ENTER)
-  3. ao parar, envia o arquivo de áudio inteiro para a API
+1. grava continuamente pelo microfone
+2. permite iniciar e parar a gravação (ENTER)
+3. ao parar, envia o arquivo de áudio inteiro para a API
 
 Rodar (com a API já no ar):
     python recorder.py
 """
 
 import queue
+import subprocess
 import sys
 import threading
 from datetime import datetime
@@ -21,7 +22,7 @@ import soundfile as sf
 API_URL = "http://localhost:8000/recordings"
 SAMPLE_RATE = None
 CHANNELS = 1
-INPUT_DEVICE = 8 
+INPUT_DEVICE = 8
 OUTPUT_DIR = Path("recordings")
 
 
@@ -121,7 +122,13 @@ def main():
 
     size_mb = path.stat().st_size / (1024 * 1024)
     print(f"Gravação encerrada ({size_mb:.2f} MB). Enviando para a API...")
-    send_to_api(path)
+    enviado = send_to_api(path)
+
+    print("Processando e fatiando o áudio...")
+    subprocess.run([sys.executable, "processar_audio.py", str(path)])
+
+    if enviado:
+        path.unlink()
 
 
 if __name__ == "__main__":
